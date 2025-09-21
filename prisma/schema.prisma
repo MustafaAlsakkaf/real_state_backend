@@ -1,0 +1,91 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Developer {
+  id          Int       @id @default(autoincrement())
+  name        String
+  description String?
+  logo        String?
+  contactInfo Json?
+
+  projects Project[]
+}
+
+model Project {
+  id               Int       @id @default(autoincrement())
+  developerId      Int
+  name             String
+  city             String
+  district         String?
+  handoverDate     DateTime?
+  amenities        Json?
+  salesOfficePhone String?
+  photos           String[]
+  lat              Float?
+  lng              Float?
+
+  developer Developer @relation(fields: [developerId], references: [id])
+  units     Unit[]
+  faqs      Faq[]
+}
+
+model Unit {
+  id          Int      @id @default(autoincrement())
+  projectId   Int
+  title       String
+  unitType    String?
+  bedrooms    Int?
+  bathrooms   Int?
+  indoorArea  Float?
+  outdoorArea Float?
+  totalArea   Float?
+  priceSar    Float?
+  paymentPlan String?
+  status      AvailabilityStatus @default(available)
+
+  project Project @relation(fields: [projectId], references: [id])
+  faqs    Faq[]
+  leads   Lead[]
+}
+
+model Faq {
+  id        Int    @id @default(autoincrement())
+  projectId Int?
+  unitId    Int?
+  question  String
+  answer    String
+  tags      Json?
+
+  project Project? @relation(fields: [projectId], references: [id])
+  unit    Unit?    @relation(fields: [unitId], references: [id])
+}
+
+model Lead {
+  id        Int      @id @default(autoincrement())
+  userName  String?
+  phone     String?
+  email     String?
+  message   String?
+  createdAt DateTime @default(now())
+  unitId    Int?
+
+  unit Unit? @relation(fields: [unitId], references: [id])
+}
+
+enum AvailabilityStatus {
+  available
+  reserved
+  sold
+}
