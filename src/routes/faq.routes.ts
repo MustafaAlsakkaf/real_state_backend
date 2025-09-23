@@ -1,6 +1,7 @@
 import { Router } from "express";
 import {
   listFaqs,
+  listFaqTags,
   getFaqById,
   createFaq,
   updateFaq,
@@ -10,6 +11,7 @@ import {
 const router = Router();
 
 router.get("/", listFaqs);
+router.get("/tags", listFaqTags);
 router.get("/:id", getFaqById);
 router.post("/", createFaq);
 router.put("/:id", updateFaq);
